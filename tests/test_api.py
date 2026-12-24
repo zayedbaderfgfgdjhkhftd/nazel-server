@@ -152,6 +152,18 @@ def test_playlist_parts_on_private_address_are_blocked(client, web, private):
     assert not private.hits
 
 
+def test_plain_file_links(client, web, clip):
+    web.pages["/clip.mp4"] = ("video/mp4", clip)
+    web.pages["/song.mp3"] = ("audio/mpeg", b"ID3" + bytes(5000))
+
+    def formats(path):
+        items = client.post("/api/extract", json={"url": web.url(path)}).json()["items"]
+        return [(f["kind"], f["ext"], f["direct"]) for f in items[0]["formats"]]
+
+    assert formats("/clip.mp4") == [("video", "mp4", True)]
+    assert formats("/song.mp3") == [("audio", "mp3", True)]
+
+
 # --------------------------------------------------------------------- limits
 def test_forged_forwarded_for_does_not_reset_the_limit(client):
     codes = [

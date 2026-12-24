@@ -233,6 +233,9 @@ def ydl_opts(**extra: Any) -> dict[str, Any]:
     return opts
 
 
+SOUND_FILES = ("m4a", "mp3", "aac", "ogg", "oga", "opus", "wav", "flac", "weba", "wma")
+
+
 def is_watermarked(f: dict[str, Any]) -> bool:
     text = " ".join(str(f.get(k) or "") for k in ("format_id", "format_note", "format")).lower()
     return any(h in text for h in WATERMARK_HINTS)
@@ -263,6 +266,9 @@ def build_formats(info: dict[str, Any]) -> list[dict[str, Any]]:
         vcodec, acodec = f.get("vcodec"), f.get("acodec")
         has_video = vcodec not in (None, "none") or (vcodec is None and f.get("height"))
         has_audio = acodec not in (None, "none") or (acodec is None and not f.get("height"))
+        if vcodec is None and acodec is None and not f.get("height"):
+            # A plain link to a file: only its name says what is inside.
+            has_video, has_audio = f.get("ext") not in SOUND_FILES, True
         protocol = str(f.get("protocol") or "https")
 
         if not has_video and has_audio:
