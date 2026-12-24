@@ -11,6 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 
 # yt-dlp breaks when sites change; upgrade on every container start.
+# One worker on purpose: the rate limits and the cache live in memory, and the
+# downloads already run in threads.
 ENV PORT=8000
 CMD pip install --no-cache-dir -U yt-dlp >/dev/null 2>&1; \
-    uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 2 --proxy-headers
+    uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers

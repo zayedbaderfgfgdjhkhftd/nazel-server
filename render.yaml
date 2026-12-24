@@ -12,6 +12,11 @@ services:
         value: "30"
       - key: NAZEL_MAX_FILESIZE_MB
         value: "300"
+      # Optional lock: only apps built with the same API_KEY can use the server.
+      # Type the value in the Render dashboard, never here. Several keys can be
+      # given, separated by commas, so older app versions keep working.
+      - key: NAZEL_API_KEY
+        sync: false
       # In-app updater: bump these with every release.
       - key: NAZEL_APP_VERSION
         value: "1.4.0"
