@@ -28,3 +28,13 @@ jobs:
           docker run -d --name api -p 8000:8000 nazel-api
           for i in $(seq 1 45); do curl -fs localhost:8000/health && exit 0; sleep 2; done
           docker logs api; exit 1
+
+  # Render deploys every push to main on its own. See that it went well.
+  live:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/live.py https://nazel-api.onrender.com "$GITHUB_SHA"

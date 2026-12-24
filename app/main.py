@@ -431,8 +431,17 @@ def app_version() -> dict[str, Any]:
 
 
 @app.get("/health")
-def health() -> dict[str, Any]:
-    return {"ok": True, "yt_dlp": yt_dlp.version.__version__, "rev": 3, "auth": bool(API_KEYS)}
+def health(request: Request) -> dict[str, Any]:
+    return {
+        "ok": True,
+        "yt_dlp": yt_dlp.version.__version__,
+        "rev": 3,
+        "auth": bool(API_KEYS),
+        # Which version is running, and whether callers can be told apart
+        # (see CLIENT_IP_HEADER). Checked by tests/live.py after a deploy.
+        "commit": os.getenv("RENDER_GIT_COMMIT", "")[:7],
+        "caller_known": bool(CLIENT_IP_HEADER and request.headers.get(CLIENT_IP_HEADER)),
+    }
 
 
 @app.post("/api/extract", dependencies=[Depends(require_key), Depends(rate_limit)])
